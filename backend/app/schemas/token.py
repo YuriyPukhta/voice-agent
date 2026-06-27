@@ -3,7 +3,6 @@ from typing import List
 
 class TokenRequest(BaseModel):
     username: str
-    room_name: str
 
 class TokenResponse(BaseModel):
     token: str

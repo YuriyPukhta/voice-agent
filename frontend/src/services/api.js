@@ -1,13 +1,13 @@
 // src/services/api.js
 import { env } from '../config/env';
 
-export const fetchLiveKitToken = async (username, roomName) => {
+export const fetchLiveKitToken = async (username) => {
   const response = await fetch(`${env.BACKEND_URL}/token`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ username, room_name: roomName }),
+    body: JSON.stringify({ username }),
   });
 
   if (!response.ok) {

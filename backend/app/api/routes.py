@@ -1,3 +1,4 @@
+import uuid
 from fastapi import APIRouter
 from typing import List
 from app.schemas.token import TokenRequest, TokenResponse, ParticipantResponse
@@ -11,9 +12,14 @@ async def get_token(request: TokenRequest):
     """
     Endpoint to fetch a LiveKit access token.
     """
+    import re
+    sanitized_user = re.sub(r'[^a-zA-Z0-9]', '-', request.username).lower()
+    random_id = str(uuid.uuid4())[:6]
+    generated_room_name = f"room-{sanitized_user}-{random_id}"
+
     token_str = generate_livekit_token(
         username=request.username, 
-        room_name=request.room_name
+        room_name=generated_room_name
     )
     
     return TokenResponse(

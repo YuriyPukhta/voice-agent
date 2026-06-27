@@ -4,14 +4,13 @@ import { fetchLiveKitToken } from '../../services/api';
 
 export default function LoginPage({ onLogin }) {
   const [username, setUsername] = useState('');
-  const [roomName, setRoomName] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!username.trim() || !roomName.trim()) {
-      setError('Please enter both username and room name');
+    if (!username.trim()) {
+      setError('Please enter a username');
       return;
     }
 
@@ -19,7 +18,7 @@ export default function LoginPage({ onLogin }) {
     setError('');
 
     try {
-      const data = await fetchLiveKitToken(username, roomName);
+      const data = await fetchLiveKitToken(username);
       onLogin({
         token: data.token,
         url: data.livekit_url,
@@ -49,19 +48,6 @@ export default function LoginPage({ onLogin }) {
               placeholder="e.g., Alice"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              disabled={isLoading}
-            />
-          </div>
-          
-          <div className="form-group">
-            <label htmlFor="roomName">Room Name</label>
-            <input
-              id="roomName"
-              type="text"
-              className="form-input"
-              placeholder="e.g., room-123"
-              value={roomName}
-              onChange={(e) => setRoomName(e.target.value)}
               disabled={isLoading}
             />
           </div>

@@ -49,10 +49,16 @@ async def my_agent(ctx: JobContext):
     # Set up event handlers and VAD silence detection fallback logic on the session
     setup_session_handlers(session)
 
+    # Get the user's name if they are already in the room
+    user_name = None
+    if ctx.room.remote_participants:
+        p = next(iter(ctx.room.remote_participants.values()))
+        user_name = p.name or p.identity
+
     # Start the session, which initializes the voice pipeline and warms up the models
-    logger.info("Starting AgentSession (warming up models)...")
+    logger.info(f"Starting AgentSession for user: {user_name} (warming up models)...")
     await session.start(
-        agent=Assistant(),
+        agent=Assistant(user_name=user_name),
         room=ctx.room,
     )
 
