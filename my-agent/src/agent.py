@@ -44,6 +44,11 @@ async def my_agent(ctx: JobContext):
             api_key="not-needed",
             response_format="wav",
         ),
+        turn_handling={
+            "interruption": {
+                "mode": "vad"
+            }
+        }
     )
 
     # Set up event handlers and VAD silence detection fallback logic on the session
