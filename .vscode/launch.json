@@ -1,0 +1,69 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: FastAPI",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--reload",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "jinja": true,
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+      "envFile": "${workspaceFolder}/backend/.env"
+    },
+    {
+      "name": "Frontend: Vite",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend",
+      "preLaunchTask": "npm: dev"
+    },
+    {
+      "name": "Agent: Python",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/my-agent/src/agent.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/my-agent",
+      "args": [
+        "start"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/my-agent/src"
+      }
+    },
+    {
+      "name": "Agent Dev: Python",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/my-agent/src/agent.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/my-agent",
+      "args": [
+        "dev"
+      ],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/my-agent/src"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full Stack",
+      "configurations": [
+        "Backend: FastAPI",
+        "Frontend: Vite",
+        "Agent: Python"
+      ]
+    }
+  ]
+}
