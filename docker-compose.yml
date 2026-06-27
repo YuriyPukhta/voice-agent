@@ -1,6 +1,16 @@
 version: '3.8'
 
 services:
+  livekit-server:
+    image: livekit/livekit-server:latest
+    command: --dev
+    ports:
+      - "7880:7880"      # HTTP & WebSocket API
+      - "7881:7881"      # WebRTC TCP (fallback)
+      - "7882:7882/udp"  # WebRTC UDP
+    env_file:
+      - server/.env
+
   kokoro-tts:
     # Using the CPU version by default to ensure compatibility on all machines.
     # If you have an NVIDIA GPU and the NVIDIA Container Toolkit installed, 

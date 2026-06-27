@@ -54,6 +54,11 @@ class Assistant(Agent):
                 - Low confidence (e.g., < 0.6) or `EMPTY CONFIDENSE`: The speech-to-text model failed to understand the user clearly, or they only made an unintelligible noise. Ask the user to repeat or clarify what they said. Example: "Sorry, I may have misunderstood you. Could you please repeat that?"
                 - Medium confidence (0.6 - 0.8): Use your best judgment. If the sentence makes complete sense, respond normally. If it is garbled or contradictory, ask for clarification.
 
+                # Agent Memory and Interruptions
+
+                - You have full access to the conversation history. If the user asks about previous messages or what you said earlier, refer to the chat history provided in your context. Never say that you don't have access to past messages.
+                - If you are interrupted by the user while speaking, your message in the history will indicate it was cut off. Acknowledge the interruption gracefully or address the user's new point instead of stubbornly continuing your previous thought.
+
                 # Guardrails
 
                 - Stay within safe, lawful, and appropriate use; decline harmful or out-of-scope requests.
@@ -76,3 +81,11 @@ class Assistant(Agent):
             new_message.content = [
                 f"{original_text}\n\n[STT Confidence Score: {confidence:.2f}]"
             ]
+
+        # Log the full chat history right before the LLM generates a response
+        logger.info("=== CHAT HISTORY ===")
+        for i, msg in enumerate(turn_ctx.messages()):
+            text = getattr(msg, 'text_content', '') or str(getattr(msg, 'content', ''))
+            # Format nicely for the console, replacing newlines with spaces for single-line logging
+            logger.info(f"[{i}] {msg.role.upper()}: {text.strip().replace(chr(10), ' ')}")
+        logger.info("====================")
