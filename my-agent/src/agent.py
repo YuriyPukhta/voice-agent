@@ -34,6 +34,18 @@ async def my_agent(ctx: JobContext):
     # Set up raw audio stream subscription and peak volume monitoring
     setup_audio_monitoring(ctx.room)
 
+    # Join the room and connect to the user first so we can sync the room state
+    logger.info("Connecting agent to the LiveKit room...")
+    await ctx.connect()
+    logger.info("Agent successfully connected and is ready!")
+
+    # Get the user's name if they are already in the room
+    user_name = None
+    if ctx.room.remote_participants:
+        p = next(iter(ctx.room.remote_participants.values()))
+        user_name = p.name or p.identity
+        logger.info(f"Detected remote participant: {user_name}")
+
     # Set up a voice AI pipeline using Deepgram (STT) and Kokoro TTS server (via OpenAI compatible endpoint)
     session = AgentSession(
         stt=deepgram.STTv2(),
@@ -54,12 +66,6 @@ async def my_agent(ctx: JobContext):
     # Set up event handlers and VAD silence detection fallback logic on the session
     setup_session_handlers(session)
 
-    # Get the user's name if they are already in the room
-    user_name = None
-    if ctx.room.remote_participants:
-        p = next(iter(ctx.room.remote_participants.values()))
-        user_name = p.name or p.identity
-
     # Start the session, which initializes the voice pipeline and warms up the models
     logger.info(f"Starting AgentSession for user: {user_name} (warming up models)...")
     await session.start(
@@ -69,11 +75,6 @@ async def my_agent(ctx: JobContext):
 
     # Force the agent to speak immediately to test the TTS engine
     await session.say("Hello, I am online and ready to go.")
-
-    # Join the room and connect to the user
-    logger.info("Connecting agent to the LiveKit room...")
-    await ctx.connect()
-    logger.info("Agent successfully connected and is ready!")
 
 
 if __name__ == "__main__":
