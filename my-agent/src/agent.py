@@ -87,25 +87,24 @@ async def my_agent(ctx: JobContext):
             async def fallback_reply():
                 await asyncio.sleep(1.0) # Wait 1 second to give STT time to trigger LLM
                 if getattr(session, 'agent_state', None) == "listening":
+                    # Prevent infinite echo loops by checking if the last user message was also an empty fallback
+                    last_msg = None
+                    if hasattr(session, 'history') and session.history.messages:
+                        for m in reversed(session.history.messages):
+                            if m.role == "user":
+                                last_msg = getattr(m, 'text_content', '') or str(getattr(m, 'content', ''))
+                                break
+                    
+                    if last_msg and "EMPTY CONFIDENSE" in last_msg:
+                        logger.info("Consecutive silence detected. Ignoring to prevent infinite echo loops.")
+                        return
+
                     logger.info("Silence detected but STT found no words. Passing empty text to LLM!")
                     
-                    from livekit.agents import llm
-                    msg = llm.ChatMessage(role="user", content=["TEXT: EMPTY CONFIDENSE: 00"])
-                    # Emulate an STT confidence score of 0.0
-                    setattr(msg, "transcript_confidence", 0.0)
-                    
-                    async def trigger_events():
-                        # Fetch the active Assistant instance
-                        assistant = getattr(session, '_agent', None)
-                        # Manually trigger its turn completed event before appending
-                        if assistant and hasattr(assistant, 'on_user_turn_completed'):
-                            await assistant.on_user_turn_completed(session.history, msg)
-                            
-                        # Inject into context and trigger the internal LLM generation pipeline
-                        session.history.insert(msg)
-                        session.generate_reply()
-                    
-                    asyncio.create_task(trigger_events())
+                    # Pass a direct string to generate_reply so LiveKit correctly handles the context injection
+                    session.generate_reply(
+                        user_input="EMPTY CONFIDENSE: 0.00 - The user made a noise but no speech was recognized."
+                    )
             
             asyncio.create_task(fallback_reply())
 

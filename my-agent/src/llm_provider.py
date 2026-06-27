@@ -43,10 +43,11 @@ def get_llm() -> LLM:
     Returns a MockLLM if MOCK_LLM=true in the environment,
     otherwise returns the real OpenAI LLM.
     """
-    use_mock = os.getenv("MOCK_LLM", "true").lower() == "true"
+    use_mock = os.getenv("MOCK_LLM", "false").lower() == "true"
     
     if use_mock:
         return MockLLM()
     else:
         # Replace with your actual real LLM model if needed (e.g. gpt-4o)
-        return openai.LLM(model="gpt-4o")
+        model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        return openai.LLM(model=model_name)
