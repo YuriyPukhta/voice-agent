@@ -44,7 +44,23 @@ async def my_agent(ctx: JobContext):
     if ctx.room.remote_participants:
         p = next(iter(ctx.room.remote_participants.values()))
         user_name = p.name or p.identity
-        logger.info(f"Detected remote participant: {user_name}")
+        logger.info(f"Initially detected remote participant: {user_name}")
+
+    agent = Assistant(user_name=user_name)
+
+    # Dynamically update the assistant's user name if a participant joins or publishes their track later
+    @ctx.room.on("participant_connected")
+    def on_participant_connected(participant: rtc.RemoteParticipant):
+        name = participant.name or participant.identity
+        logger.info(f"Participant connected: {name}. Updating assistant context...")
+        asyncio.create_task(agent.update_user_name(name))
+
+    @ctx.room.on("track_subscribed")
+    def on_track_subscribed(track: rtc.Track, publication: rtc.RemoteTrackPublication, participant: rtc.RemoteParticipant):
+        if track.kind == rtc.TrackKind.KIND_AUDIO:
+            name = participant.name or participant.identity
+            logger.info(f"Subscribed to audio track from {name}. Updating assistant context...")
+            asyncio.create_task(agent.update_user_name(name))
 
     # Set up a voice AI pipeline using Deepgram (STT) and Kokoro TTS server (via OpenAI compatible endpoint)
     session = AgentSession(
@@ -69,7 +85,7 @@ async def my_agent(ctx: JobContext):
     # Start the session, which initializes the voice pipeline and warms up the models
     logger.info(f"Starting AgentSession for user: {user_name} (warming up models)...")
     await session.start(
-        agent=Assistant(user_name=user_name),
+        agent=agent,
         room=ctx.room,
     )
 

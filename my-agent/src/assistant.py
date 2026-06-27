@@ -8,17 +8,24 @@ logger = logging.getLogger("assistant")
 
 class Assistant(Agent):
     def __init__(self, user_name: str = None) -> None:
-        
-        base_instructions = SYSTEM_PROMPT
-        
-        if user_name:
-            base_instructions += f"\n\n# User Context\n\nThe user you are speaking to is named: {user_name}. Use their name occasionally to be friendly, but don't overdo it."
-
+        self.user_name = user_name
         super().__init__(
             # Get the LLM from our provider (mocks if MOCK_LLM=true)
             llm=get_llm(),
-            instructions=base_instructions,
+            instructions=self._build_instructions(),
         )
+
+    def _build_instructions(self) -> str:
+        instructions = SYSTEM_PROMPT
+        if self.user_name:
+            instructions += f"\n\n# User Context\n\nThe user you are speaking to is named: {self.user_name}. Use their name occasionally to be friendly, but don't overdo it."
+        return instructions
+
+    async def update_user_name(self, name: str) -> None:
+        if self.user_name != name:
+            self.user_name = name
+            logger.info(f"Updating assistant instructions with user name: {name}")
+            await self.update_instructions(self._build_instructions())
 
     async def on_user_turn_completed(
         self, turn_ctx: llm.ChatContext, new_message: llm.ChatMessage
