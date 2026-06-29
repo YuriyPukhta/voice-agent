@@ -1,5 +1,4 @@
-import React from 'react';
-import { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -7,13 +6,14 @@ import {
   useRoomContext,
 } from '@livekit/components-react';
 import '@livekit/components-styles';
+import { fetchParticipants } from '../../services/api';
 
 function AgentDisconnectListener() {
   const room = useRoomContext();
 
   useEffect(() => {
     const handleParticipantDisconnected = (participant) => {
-      if (participant.identity === 'my-agent') {
+      if (participant.identity === 'confidence-agent') {
         console.log("Agent left! Disconnecting user...");
         room.disconnect();
       }
@@ -26,8 +26,25 @@ function AgentDisconnectListener() {
   return null;
 }
 
-function RoomContent() {
+function RoomContent({ roomName }) {
   const room = useRoomContext();
+  const [participants, setParticipants] = useState([]);
+
+  useEffect(() => {
+    if (!roomName) return;
+    const fetchList = async () => {
+      try {
+        const data = await fetchParticipants(roomName);
+        setParticipants(data);
+      } catch (err) {
+        console.error("Failed to fetch participants:", err);
+      }
+    };
+    
+    fetchList();
+    const interval = setInterval(fetchList, 5000);
+    return () => clearInterval(interval);
+  }, [roomName]);
   
   return (
     <div className="glass-container" style={{ textAlign: 'center', maxWidth: '500px', margin: 'auto' }}>
@@ -49,12 +66,24 @@ function RoomContent() {
       <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
         Room: <span style={{ color: 'var(--primary-color)', fontFamily: 'monospace' }}>{room.name}</span>
       </p>
+
+      {participants.length > 0 && (
+        <div style={{ marginBottom: '1.5rem', textAlign: 'left', background: 'rgba(0,0,0,0.2)', padding: '1rem', borderRadius: '8px' }}>
+          <h4 style={{ color: 'var(--text-primary)', marginTop: 0, marginBottom: '0.5rem' }}>Participants:</h4>
+          <ul style={{ color: 'var(--text-secondary)', margin: 0, paddingLeft: '1.5rem', fontSize: '0.9rem' }}>
+            {participants.map(p => (
+              <li key={p.identity}>{p.name || p.identity}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <ControlBar controls={{ microphone: true, camera: false, screenShare: false }} />
     </div>
   );
 }
 
-export default function RoomPage({ url, token, onLeave }) {
+export default function RoomPage({ url, token, roomName, onLeave }) {
   if (!url || !token) {
     return <div className="error-message">Missing connection details</div>;
   }
@@ -71,7 +100,7 @@ export default function RoomPage({ url, token, onLeave }) {
         onDisconnected={onLeave}
       >
         <AgentDisconnectListener />
-        <RoomContent />
+        <RoomContent roomName={roomName} />
         <RoomAudioRenderer />
       </LiveKitRoom>
     </div>

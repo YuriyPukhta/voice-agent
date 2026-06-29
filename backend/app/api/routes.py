@@ -1,14 +1,14 @@
 import uuid
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from typing import List
 from app.schemas.token import TokenRequest, TokenResponse, ParticipantResponse
-from app.services.livekit import generate_livekit_token, get_room_participants
+from app.services.livekit import LiveKitService
 from app.core.config import settings
 
 router = APIRouter()
 
 @router.post("/token", response_model=TokenResponse)
-async def get_token(request: TokenRequest):
+async def get_token(request: TokenRequest, livekit_service: LiveKitService = Depends()):
     """
     Endpoint to fetch a LiveKit access token.
     """
@@ -17,22 +17,23 @@ async def get_token(request: TokenRequest):
     random_id = str(uuid.uuid4())[:6]
     generated_room_name = f"room-{sanitized_user}-{random_id}"
 
-    token_str = generate_livekit_token(
+    token_str = livekit_service.generate_livekit_token(
         username=request.username, 
         room_name=generated_room_name
     )
     
     return TokenResponse(
         token=token_str,
-        livekit_url=settings.LIVEKIT_URL
+        livekit_url=settings.PUBLIC_LIVEKIT_URL,
+        room_name=generated_room_name
     )
 
 @router.get("/participants/{room_name}", response_model=List[ParticipantResponse])
-async def get_participants(room_name: str):
+async def get_participants(room_name: str, livekit_service: LiveKitService = Depends()):
     """
     Endpoint to fetch active participants in a specific LiveKit room.
     """
-    livekit_participants = await get_room_participants(room_name)
+    livekit_participants = await livekit_service.get_room_participants(room_name)
     
     # Map the livekit.protocol.models.ParticipantInfo to our ParticipantResponse schema
     # joined_at is usually a timestamp

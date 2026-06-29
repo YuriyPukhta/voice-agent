@@ -27,3 +27,36 @@ services:
     ports:
       - "8880:8880"
     restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - backend/.env.docker
+    depends_on:
+      - livekit-server
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  confidence-agent:
+    build:
+      context: ./confidence-agent
+      dockerfile: Dockerfile
+    env_file:
+      - confidence-agent/.env.local
+    depends_on:
+      - livekit-server
+      - kokoro-tts
+    restart: unless-stopped

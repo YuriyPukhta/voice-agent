@@ -16,3 +16,11 @@ export const fetchLiveKitToken = async (username) => {
 
   return response.json();
 };
+
+export const fetchParticipants = async (roomName) => {
+  const response = await fetch(`${env.BACKEND_URL}/participants/${roomName}`);
+  if (!response.ok) {
+    throw new Error('Failed to fetch participants');
+  }
+  return response.json();
+};

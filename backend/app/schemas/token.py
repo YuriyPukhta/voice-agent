@@ -7,6 +7,7 @@ class TokenRequest(BaseModel):
 class TokenResponse(BaseModel):
     token: str
     livekit_url: str
+    room_name: str
 
 class ParticipantResponse(BaseModel):
     identity: str

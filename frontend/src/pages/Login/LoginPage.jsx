@@ -22,6 +22,7 @@ export default function LoginPage({ onLogin }) {
       onLogin({
         token: data.token,
         url: data.livekit_url,
+        roomName: data.room_name,
       });
     } catch (err) {
       setError(err.message || 'Something went wrong');

@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "Backend: FastAPI",
-      "type": "debugpy",
+      "type": "python",
       "request": "launch",
       "module": "uvicorn",
       "args": [
@@ -29,7 +29,7 @@
     },
     {
       "name": "Agent: Python",
-      "type": "debugpy",
+      "type": "python",
       "request": "launch",
       "program": "${workspaceFolder}/my-agent/src/agent.py",
       "console": "integratedTerminal",
@@ -39,11 +39,13 @@
       ],
       "env": {
         "PYTHONPATH": "${workspaceFolder}/my-agent/src"
-      }
+      },
+      "python": "${workspaceFolder}/my-agent/.venv/Scripts/python.exe",
+      "envFile": "${workspaceFolder}/my-agent/.env"
     },
     {
       "name": "Agent Dev: Python",
-      "type": "debugpy",
+      "type": "python",
       "request": "launch",
       "program": "${workspaceFolder}/my-agent/src/agent.py",
       "console": "integratedTerminal",
@@ -53,7 +55,9 @@
       ],
       "env": {
         "PYTHONPATH": "${workspaceFolder}/my-agent/src"
-      }
+      },
+      "python": "${workspaceFolder}/my-agent/.venv/Scripts/python.exe",
+      "envFile": "${workspaceFolder}/my-agent/.env"
     }
   ],
   "compounds": [

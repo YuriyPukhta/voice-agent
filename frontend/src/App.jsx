@@ -21,6 +21,7 @@ function App() {
         <RoomPage 
           token={connectionDetails.token} 
           url={connectionDetails.url} 
+          roomName={connectionDetails.roomName}
           onLeave={handleLeave} 
         />
       )}
