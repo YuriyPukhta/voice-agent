@@ -132,3 +132,15 @@ This agent includes a sophisticated fallback and confidence mechanism for Speech
 2. **Propagation:** The confidence score is dynamically injected into the user's message payload (e.g., `[STT Confidence Score: 0.95]`) right before it is sent to the LLM.
 3. **LLM Behavior:** The agent's `SYSTEM_PROMPT` instructs the LLM to behave differently based on this score. If the score is high, it responds normally. If it is low, the LLM will ask the user for clarification.
 4. **0.0 Confidence Fallback (`EMPTY CONFIDENCE`):** If the Voice Activity Detection (VAD) detects that the user made a noise or tried to speak, but the STT model could not decode any words, the confidence score essentially drops to 0.0. The agent intercepts this prolonged silence and automatically injects an `EMPTY CONFIDENCE: 0.00` payload. The LLM is instructed to interpret this as a garbled or unrecognized input and will politely ask the user to repeat themselves, preventing infinite silence loops.
+
+### Confidence Score Examples
+
+**High Confidence (Score > 0.80)**
+* **User Speaks:** "What is the capital of France?"
+* **Agent Receives:** `"What is the capital of France?\n\n[STT Confidence Score: 0.98]"`
+* **Agent Response:** "The capital of France is Paris." (Answers normally)
+
+**Low Confidence (Score < 0.60)**
+* **User Speaks (muffled):** "Wah is da cap of frands?"
+* **Agent Receives:** `"what is the cap of friends\n\n[STT Confidence Score: 0.45]"`
+* **Agent Response:** "I didn't quite catch that. Could you please repeat what you said?" (Asks for clarification instead of answering poorly)
