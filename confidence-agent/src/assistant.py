@@ -1,15 +1,17 @@
 import logging
-import os
-from livekit.agents import Agent, inference, llm
+from typing import Optional
+
+from livekit.agents import Agent, llm
+
+from config import settings
 from llm_provider import get_llm
 from prompts import SYSTEM_PROMPT
-from config import settings
 
 logger = logging.getLogger("assistant")
 
 
 class Assistant(Agent):
-    def __init__(self, user_name: str = None) -> None:
+    def __init__(self, user_name: Optional[str] = None) -> None:
         self.user_name = user_name
         super().__init__(
             # Get the LLM from our provider (mocks if MOCK_LLM=true)
@@ -39,7 +41,9 @@ class Assistant(Agent):
         debug_mode = settings.DEBUG_MODE
         if confidence is not None:
             if debug_mode:
-                logger.info(f"Adding STT confidence score to user message: {confidence:.2f}")
+                logger.info(
+                    f"Adding STT confidence score to user message: {confidence:.2f}"
+                )
             original_text = new_message.text_content or ""
             new_message.content = [
                 f"{original_text}\n\n[STT Confidence Score: {confidence:.2f}]"
@@ -50,13 +54,17 @@ class Assistant(Agent):
             # We also explicitly mark interrupted assistant messages so the LLM is perfectly aware
             logger.info("=== CHAT HISTORY ===")
             for i, msg in enumerate(turn_ctx.messages()):
-                text = getattr(msg, 'text_content', '') or str(getattr(msg, 'content', ''))
-                
-                if msg.role == "assistant" and getattr(msg, 'interrupted', False):
+                text = getattr(msg, "text_content", "") or str(
+                    getattr(msg, "content", "")
+                )
+
+                if msg.role == "assistant" and getattr(msg, "interrupted", False):
                     if not text.endswith("[Interrupted]"):
                         text += " ... [Interrupted]"
                         msg.content = text
-                
+
                 # Format nicely for the console, replacing newlines with spaces for single-line logging
-                logger.info(f"[{i}] {msg.role.upper()}: {text.strip().replace(chr(10), ' ')}")
+                logger.info(
+                    f"[{i}] {msg.role.upper()}: {text.strip().replace(chr(10), ' ')}"
+                )
             logger.info("====================")

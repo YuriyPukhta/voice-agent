@@ -1,26 +1,24 @@
 import logging
-import os
-import asyncio
 
 from dotenv import load_dotenv
-from livekit import rtc
 from livekit.agents import (
-    WorkerOptions,
     AgentSession,
     JobContext,
     JobRequest,
+    WorkerOptions,
     cli,
 )
 from livekit.plugins import deepgram, openai
 
 from assistant import Assistant
 from audio import setup_audio_monitoring
-from handlers import setup_session_handlers, setup_room_handlers
 from config import settings
+from handlers import setup_room_handlers, setup_session_handlers
 
 logger = logging.getLogger("agent")
 
 load_dotenv(".env")
+
 
 async def request_handler(req: JobRequest) -> None:
     logger.info(f"Received job request for room {req.room.name}")
@@ -31,13 +29,12 @@ async def entrypoint(ctx: JobContext) -> None:
     ctx.log_context_fields = {
         "room": ctx.room.name,
     }
-    
+
     logger.info("Initializing confidence-agent session...")
 
     # Set up raw audio stream subscription and peak volume monitoring (if enabled)
     if settings.ENABLE_AUDIO_MONITORING:
         setup_audio_monitoring(ctx.room)
-
 
     # Join the room and connect to the user first so we can sync the room state
     logger.info("Connecting agent to the LiveKit room...")
@@ -66,11 +63,7 @@ async def entrypoint(ctx: JobContext) -> None:
             api_key="not-needed",
             response_format="wav",
         ),
-        turn_handling={
-            "interruption": {
-                "mode": "vad"
-            }
-        }
+        turn_handling={"interruption": {"mode": "vad"}},
     )
 
     # Set up event handlers and VAD silence detection fallback logic on the session

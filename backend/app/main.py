@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import router as api_router
 from app.core.config import settings
 
+
 def create_app() -> FastAPI:
     app = FastAPI(title="LiveKit Token Service")
 
@@ -22,6 +23,7 @@ def create_app() -> FastAPI:
     app.include_router(api_router)
 
     return app
+
 
 app = create_app()
 
