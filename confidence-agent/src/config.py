@@ -10,5 +10,6 @@ class Settings:
     DEBUG_MODE = os.getenv("DEBUG_MODE", "false").lower() == "true"
     TTS_BASE_URL = os.getenv("TTS_BASE_URL", "http://localhost:8880/v1")
     ENABLE_AUDIO_MONITORING = os.getenv("ENABLE_AUDIO_MONITORING", "true").lower() == "true"
+    AGENT_NAME = os.getenv("AGENT_NAME", "confidence-agent")
 
 settings = Settings()

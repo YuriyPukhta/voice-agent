@@ -27,7 +27,7 @@ async def request_handler(req: JobRequest) -> None:
     await req.accept()
 
 
-async def my_agent(ctx: JobContext):
+async def entrypoint(ctx: JobContext) -> None:
     ctx.log_context_fields = {
         "room": ctx.room.name,
     }
@@ -90,8 +90,8 @@ async def my_agent(ctx: JobContext):
 if __name__ == "__main__":
     cli.run_app(
         WorkerOptions(
-            agent_name=os.getenv("AGENT_NAME", "confidence-agent"),
-            entrypoint_fnc=my_agent,
+            agent_name=settings.AGENT_NAME,
+            entrypoint_fnc=entrypoint,
             request_fnc=request_handler,
         )
     )
