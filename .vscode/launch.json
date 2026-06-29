@@ -31,33 +31,33 @@
       "name": "Agent: Python",
       "type": "python",
       "request": "launch",
-      "program": "${workspaceFolder}/my-agent/src/agent.py",
+      "program": "${workspaceFolder}/confidence-agent/src/agent.py",
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/my-agent",
+      "cwd": "${workspaceFolder}/confidence-agent",
       "args": [
         "start"
       ],
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/my-agent/src"
+        "PYTHONPATH": "${workspaceFolder}/confidence-agent/src"
       },
-      "python": "${workspaceFolder}/my-agent/.venv/Scripts/python.exe",
-      "envFile": "${workspaceFolder}/my-agent/.env"
+      "python": "${workspaceFolder}/confidence-agent/.venv/Scripts/python.exe",
+      "envFile": "${workspaceFolder}/confidence-agent/.env"
     },
     {
       "name": "Agent Dev: Python",
       "type": "python",
       "request": "launch",
-      "program": "${workspaceFolder}/my-agent/src/agent.py",
+      "program": "${workspaceFolder}/confidence-agent/src/agent.py",
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/my-agent",
+      "cwd": "${workspaceFolder}/confidence-agent",
       "args": [
         "dev"
       ],
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/my-agent/src"
+        "PYTHONPATH": "${workspaceFolder}/confidence-agent/src"
       },
-      "python": "${workspaceFolder}/my-agent/.venv/Scripts/python.exe",
-      "envFile": "${workspaceFolder}/my-agent/.env"
+      "python": "${workspaceFolder}/confidence-agent/.venv/Scripts/python.exe",
+      "envFile": "${workspaceFolder}/confidence-agent/.env"
     }
   ],
   "compounds": [
